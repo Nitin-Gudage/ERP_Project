@@ -1,0 +1,397 @@
+{
+  "info": {
+    "name": "Manufacturing ERP Backend API",
+    "description": "End-to-end Postman collection for the Manufacturing ERP Spring Boot backend covering Auth, Master Data, Inventory, BOM, Purchase, Sales, Production, Dashboard, and Reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "kgUnitId", "value": "1" },
+    { "key": "litreUnitId", "value": "3" },
+    { "key": "pieceUnitId", "value": "4" },
+    { "key": "warehouseId", "value": "1" },
+    { "key": "warehouse2Id", "value": "2" },
+    { "key": "supplierId", "value": "1" },
+    { "key": "customerId", "value": "1" },
+    { "key": "woodProductId", "value": "1" },
+    { "key": "screwsProductId", "value": "2" },
+    { "key": "paintProductId", "value": "3" },
+    { "key": "tableProductId", "value": "4" },
+    { "key": "bomId", "value": "1" },
+    { "key": "purchaseOrderId", "value": "1" },
+    { "key": "productionOrderId", "value": "1" },
+    { "key": "salesOrderId", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Authentication & Users",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) { pm.collectionVariables.set('token', res.data.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Register User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"email\": \"manager1@manufacturing-erp.local\",\n  \"password\": \"Manager@123\",\n  \"fullName\": \"Operations Manager\",\n  \"phone\": \"+91-9876543210\",\n  \"roles\": [\"MANAGER\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Admin@123\",\n  \"newPassword\": \"NewAdmin@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout (Invalidate Token)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Master Data",
+      "item": [
+        {
+          "name": "List Units",
+          "request": { "method": "GET", "url": "{{baseUrl}}/units?page=0&size=20" }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Furniture & Timber\",\n  \"description\": \"Woodworking raw materials and finished furniture\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Raw Material - Wood",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"RM-WOOD-01\",\n  \"name\": \"Teak Wood Plank\",\n  \"categoryId\": {{categoryId}},\n  \"unitId\": {{kgUnitId}},\n  \"description\": \"Seasoned timber for table manufacturing\",\n  \"sellingPrice\": 0.00,\n  \"costPrice\": 120.00,\n  \"minimumStock\": 20.0000,\n  \"productType\": \"RAW_MATERIAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Raw Material - Screws",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"RM-SCRW-01\",\n  \"name\": \"Steel Wood Screws\",\n  \"categoryId\": {{categoryId}},\n  \"unitId\": {{pieceUnitId}},\n  \"description\": \"2-inch steel screws\",\n  \"sellingPrice\": 0.00,\n  \"costPrice\": 1.50,\n  \"minimumStock\": 100.0000,\n  \"productType\": \"RAW_MATERIAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Raw Material - Paint",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"RM-PNT-01\",\n  \"name\": \"Wood Finish Paint\",\n  \"categoryId\": {{categoryId}},\n  \"unitId\": {{litreUnitId}},\n  \"description\": \"Matte protective varnish\",\n  \"sellingPrice\": 0.00,\n  \"costPrice\": 350.00,\n  \"minimumStock\": 5.0000,\n  \"productType\": \"RAW_MATERIAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Finished Good - Dining Table",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"FG-TBL-01\",\n  \"name\": \"Solid Wood Table\",\n  \"categoryId\": {{categoryId}},\n  \"unitId\": {{pieceUnitId}},\n  \"description\": \"Handcrafted wooden table\",\n  \"sellingPrice\": 2500.00,\n  \"costPrice\": 1100.00,\n  \"minimumStock\": 5.0000,\n  \"productType\": \"FINISHED_GOOD\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Supplier",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/suppliers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierCode\": \"SUP-001\",\n  \"name\": \"Timber & Hardware Corp\",\n  \"contactPerson\": \"Rajesh Sharma\",\n  \"phone\": \"+91-9811122233\",\n  \"email\": \"sales@timbercorp.example\",\n  \"address\": \"Industrial Area Phase II, Pune\",\n  \"gstNumber\": \"27ABCDE1234F1Z5\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-001\",\n  \"name\": \"Modern Living Retail Pvt Ltd\",\n  \"contactPerson\": \"Anita Verma\",\n  \"phone\": \"+91-9822233344\",\n  \"email\": \"procurement@modernliving.example\",\n  \"address\": \"MG Road, Bengaluru\",\n  \"gstNumber\": \"29ABCDE5678G1Z2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Warehouse",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/warehouses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseCode\": \"WH-MAIN\",\n  \"name\": \"Main Manufacturing Warehouse\",\n  \"location\": \"Plant A, Chakan MIDC\",\n  \"description\": \"Primary raw material and finished goods warehouse\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"EMP-001\",\n  \"name\": \"Vikram Singh\",\n  \"phone\": \"+91-9833344455\",\n  \"email\": \"vikram@manufacturing-erp.local\",\n  \"department\": \"Production\",\n  \"designation\": \"Floor Supervisor\",\n  \"joiningDate\": \"2025-01-15\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Purchase & Goods Receiving",
+      "item": [
+        {
+          "name": "Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/purchases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": {{supplierId}},\n  \"orderDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-11-30\",\n  \"submitForApproval\": true,\n  \"remarks\": \"Raw materials for Table production batch\",\n  \"items\": [\n    { \"productId\": {{woodProductId}}, \"orderedQuantity\": 100, \"unitPrice\": 120.00, \"taxPercentage\": 18.00 },\n    { \"productId\": {{screwsProductId}}, \"orderedQuantity\": 500, \"unitPrice\": 1.50, \"taxPercentage\": 18.00 },\n    { \"productId\": {{paintProductId}}, \"orderedQuantity\": 25, \"unitPrice\": 350.00, \"taxPercentage\": 18.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Purchase Order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/purchases/{{purchaseOrderId}}/approve"
+          }
+        },
+        {
+          "name": "Receive Purchased Materials",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/purchases/{{purchaseOrderId}}/receive",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseId\": {{warehouseId}},\n  \"idempotencyKey\": \"grn-po-1-batch-1\",\n  \"remarks\": \"Full delivery inspected and accepted\",\n  \"items\": [\n    { \"purchaseOrderItemId\": 1, \"receivedQuantity\": 100 },\n    { \"purchaseOrderItemId\": 2, \"receivedQuantity\": 500 },\n    { \"purchaseOrderItemId\": 3, \"receivedQuantity\": 25 }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Bill of Materials (BOM)",
+      "item": [
+        {
+          "name": "Create BOM for Table",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/boms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finishedProductId\": {{tableProductId}},\n  \"description\": \"Standard Solid Wood Table BOM\",\n  \"items\": [\n    { \"rawMaterialId\": {{woodProductId}}, \"requiredQuantity\": 5, \"unitId\": {{kgUnitId}}, \"wastagePercentage\": 0 },\n    { \"rawMaterialId\": {{screwsProductId}}, \"requiredQuantity\": 20, \"unitId\": {{pieceUnitId}}, \"wastagePercentage\": 0 },\n    { \"rawMaterialId\": {{paintProductId}}, \"requiredQuantity\": 1, \"unitId\": {{litreUnitId}}, \"wastagePercentage\": 0 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Activate BOM",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/boms/{{bomId}}/activate"
+          }
+        },
+        {
+          "name": "Calculate Material Requirements (10 Tables)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/boms/{{bomId}}/calculate-requirements?quantity=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Production Management",
+      "item": [
+        {
+          "name": "Create Production Order (10 Tables)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/production",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"finishedProductId\": {{tableProductId}},\n  \"warehouseId\": {{warehouseId}},\n  \"plannedQuantity\": 10,\n  \"productionDate\": \"2026-11-26\",\n  \"expectedCompletionDate\": \"2026-11-28\",\n  \"planImmediately\": true,\n  \"remarks\": \"Batch #1 for November orders\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Production Order",
+          "request": { "method": "POST", "url": "{{baseUrl}}/production/{{productionOrderId}}/approve" }
+        },
+        {
+          "name": "Issue Raw Materials",
+          "request": { "method": "POST", "url": "{{baseUrl}}/production/{{productionOrderId}}/issue-materials" }
+        },
+        {
+          "name": "Start Production",
+          "request": { "method": "POST", "url": "{{baseUrl}}/production/{{productionOrderId}}/start" }
+        },
+        {
+          "name": "Complete Production (9 Accepted, 1 Rejected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/production/{{productionOrderId}}/complete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producedQuantity\": 9,\n  \"rejectedQuantity\": 1,\n  \"remarks\": \"1 table rejected during final polish QC\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Sales & Delivery",
+      "item": [
+        {
+          "name": "Create Sales Order (5 Tables)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/sales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"warehouseId\": {{warehouseId}},\n  \"orderDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-12-01\",\n  \"remarks\": \"Showroom replenishment order\",\n  \"items\": [\n    { \"productId\": {{tableProductId}}, \"orderedQuantity\": 5, \"unitPrice\": 2500.00, \"taxPercentage\": 18.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Confirm Sales Order (Reserve Stock)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/sales/{{salesOrderId}}/confirm" }
+        },
+        {
+          "name": "Deliver Sales Order (Partial/Full)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/sales/{{salesOrderId}}/deliver",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"del-so-1-batch-1\",\n  \"remarks\": \"Dispatched via logistics truck #KA-01\",\n  \"items\": [\n    { \"salesOrderItemId\": 1, \"deliveredQuantity\": 5 }\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Inventory, Dashboard & Reports",
+      "item": [
+        { "name": "Get Inventory", "request": { "method": "GET", "url": "{{baseUrl}}/inventory?page=0&size=20" } },
+        { "name": "Get Low Stock", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/low-stock" } },
+        { "name": "Get Stock Transactions", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/transactions?page=0&size=20" } },
+        {
+          "name": "Stock Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/inventory/adjustments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{woodProductId}},\n  \"warehouseId\": {{warehouseId}},\n  \"quantity\": -2.0,\n  \"remarks\": \"Damaged planks removed during audit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Warehouse Transfer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/inventory/transfers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": {{tableProductId}},\n  \"sourceWarehouseId\": {{warehouseId}},\n  \"destinationWarehouseId\": {{warehouse2Id}},\n  \"quantity\": 2,\n  \"remarks\": \"Transfer to dispatch hub\"\n}"
+            }
+          }
+        },
+        { "name": "Dashboard Summary", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" } },
+        { "name": "Report - Warehouse Inventory", "request": { "method": "GET", "url": "{{baseUrl}}/reports/warehouse-inventory" } },
+        { "name": "Report - Product Stock", "request": { "method": "GET", "url": "{{baseUrl}}/reports/product-stock" } },
+        { "name": "Report - Raw Material Consumption", "request": { "method": "GET", "url": "{{baseUrl}}/reports/raw-material-consumption" } }
+      ]
+    }
+  ]
+}

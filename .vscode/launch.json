@@ -1,11 +1,12 @@
 {
+    "version": "0.2.0",
     "configurations": [
         {
             "type": "java",
-            "name": "Spring Boot-ErpProjectApplication<ERP_Project>",
+            "name": "Spring Boot-ErpApplication<ERP_Project>",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "mainClass": "com.erp.ErpProjectApplication",
+            "mainClass": "com.erp.ErpApplication",
             "projectName": "ERP_Project",
             "args": "",
             "envFile": "${workspaceFolder}/.env"

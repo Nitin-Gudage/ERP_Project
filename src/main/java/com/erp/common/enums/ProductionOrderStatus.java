@@ -1,0 +1,18 @@
+package com.erp.common.enums;
+
+public enum ProductionOrderStatus {
+    DRAFT,
+    PLANNED,
+    APPROVED,
+    MATERIAL_CHECK_PENDING,
+    MATERIAL_SHORTAGE,
+    WAITING_PURCHASE,
+    MATERIALS_RESERVED,
+    IN_PROGRESS,
+    PENDING_APPROVAL,
+    COMPLETION_SUBMITTED,
+    QUALITY_INSPECTION,
+    COMPLETED,
+    REJECTED,
+    CANCELLED
+}

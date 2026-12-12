@@ -1,4 +1,4 @@
-# Manufacturing ERP Backend (Spring Boot 3 + MySQL 8)
+# Manufacturing ERP Backend (Spring Boot 3 + PostgreSQL)
 
 A modular, transactional Manufacturing ERP backend designed to power a modern React or Next.js frontend. It implements end-to-end manufacturing operations with strict inventory integrity, multi-warehouse tracking, versioned Bills of Materials (BOM), stock reservations, immutable stock transaction ledgers, and JWT role-based security.
 
@@ -36,8 +36,8 @@ Dashboard KPIs & Analytical Reports
 - **Framework**: Spring Boot 3.4.5
 - **Build Tool**: Maven Wrapper (`./mvnw` / `mvnw.cmd`)
 - **Persistence**: Spring Data JPA / Hibernate (`ddl-auto: validate`)
-- **Database**: MySQL 8.x (`manufacturing_erp`)
-- **Migrations**: Flyway (`V1__init_schema.sql`, `V2__seed_initial_data.sql`)
+- **Database**: PostgreSQL 15+ (`manufacturing_erp`)
+- **Migrations**: Flyway (`V1__init_schema.sql`, `V2__seed_master_data.sql`)
 - **Security**: Spring Security 6, Stateless JWT (`jjwt 0.12.6`), Token Versioning Logout, BCrypt (strength 12)
 - **Validation**: Jakarta Bean Validation + Service-layer Business Rules
 - **API Documentation**: Springdoc OpenAPI 3 / Swagger UI with JWT Bearer authorization
@@ -47,18 +47,16 @@ Dashboard KPIs & Analytical Reports
 
 ## Prerequisites & Database Setup
 
-1. **MySQL 8.x** running on `localhost:3306`.
-2. Create the database (or allow `createDatabaseIfNotExist=true` in the JDBC URL to create it automatically):
+1. **PostgreSQL 15+** running on `localhost:5432` (or a cloud PostgreSQL instance such as Neon, Aiven, Supabase, or Render PostgreSQL).
+2. Create the database:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS manufacturing_erp
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE manufacturing_erp;
 ```
 
 3. Flyway automatically executes all schema and seed migrations on startup:
-   - `src/main/resources/db/migration/V1__init_schema.sql` — Normalized schema, foreign keys, unique constraints, indexes, and non-negative inventory checks.
-   - `src/main/resources/db/migration/V2__seed_initial_data.sql` — Seeds the 5 roles (`ADMIN`, `MANAGER`, `SALES`, `PRODUCTION`, `WAREHOUSE`), 5 standard units (`KG`, `GRAM`, `LITRE`, `PIECE`, `METER`), and a development Admin account.
+   - `src/main/resources/db/migration/V1__init_schema.sql` — Normalized PostgreSQL schema, foreign keys, unique constraints, indexes, and non-negative inventory checks.
+   - `src/main/resources/db/migration/V2__seed_master_data.sql` — Seeds the 6 roles (`ADMIN`, `MANAGER`, `SALES`, `PRODUCTION`, `WAREHOUSE`, `QA`), standard units, electronics catalog, BOMs, opening stock, and the development Admin account.
 
 ---
 
@@ -69,10 +67,10 @@ CREATE DATABASE IF NOT EXISTS manufacturing_erp
 | Environment Variable | Description | Default |
 |---|---|---|
 | `SERVER_PORT` | HTTP server port | `8080` |
-| `DB_URL` | MySQL JDBC connection URL | `jdbc:mysql://localhost:3306/manufacturing_erp?...` |
-| `DB_USERNAME` | MySQL username | `root` |
-| `DB_PASSWORD` | MySQL password | *(required)* |
-| `JWT_SECRET` | HMAC-SHA256 signing secret (min 32 chars) | *(required)* |
+| `DB_URL` | PostgreSQL JDBC connection URL | `jdbc:postgresql://localhost:5432/manufacturing_erp` |
+| `DB_USERNAME` | PostgreSQL username | `postgres` |
+| `DB_PASSWORD` | PostgreSQL password | `postgres` |
+| `JWT_SECRET` | HMAC-SHA256 signing secret (min 32 chars) | *(required in prod)* |
 | `JWT_EXPIRATION_MS` | JWT access token TTL in milliseconds | `86400000` (24h) |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins | `http://localhost:3000,http://localhost:5173` |
 | `PASSWORD_RESET_EXPIRATION_MINUTES` | Reset token validity | `30` |
@@ -81,8 +79,9 @@ CREATE DATABASE IF NOT EXISTS manufacturing_erp
 ### Running Locally (PowerShell)
 
 ```powershell
-$env:DB_USERNAME="root"
-$env:DB_PASSWORD="your_mysql_password"
+$env:DB_URL="jdbc:postgresql://localhost:5432/manufacturing_erp"
+$env:DB_USERNAME="postgres"
+$env:DB_PASSWORD="your_postgres_password"
 $env:JWT_SECRET="replace-with-a-strong-256-bit-minimum-secret-key-for-manufacturing-erp-jwt-signing"
 $env:EXPOSE_RESET_TOKEN_DEV="true"
 
